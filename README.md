@@ -17,6 +17,7 @@ Cap Budget est une application en français, pensée pour le téléphone, qui ai
 
 - **Accueil** : liquide, compte et total. Un solde se corrige à tout moment, sans compter comme un gain ou une dépense.
 - **Opérations** : gains, dépenses, retraits et dépôts, avec date, catégorie et note.
+- **Dictée** (facultative) : raconte ta journée à voix haute, vérifie la liste, puis enregistre tout d'un coup. Chaque personne l'active ou la refuse. La voix est transcrite par le navigateur (Google pour Chrome, Apple pour Safari) et le son n'est pas enregistré par l'application. Sans reconnaissance vocale, le micro du clavier convient aussi.
 - **Historique** : recherche, filtres, modification et suppression. Les soldes se recalculent.
 - **Et si j'achète ?** : montre ce qu'il resterait après un achat, avec une alerte rouge si le solde passe sous zéro. Rien n'est enregistré sans confirmation.
 - **Convertisseur** : euros, dollars, pesos, réals et les autres devises disponibles. Les taux sont actualisés une fois par jour, à titre indicatif.

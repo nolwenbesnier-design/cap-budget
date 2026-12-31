@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BudgetContext, type Budget } from './budget'
 import { Fenetre } from './components/Fenetre'
 import { ChoixTheme } from './components/Theme'
+import { dicteeEnregistree, enregistrerDictee } from './lib/choixDictee'
 import { calculerSoldes, type Operation } from './lib/operations'
 import { stockageClaude } from './lib/stockageClaude'
 import { stockageLocal, stockageSupabase, type Stockage } from './lib/stockage'
@@ -52,6 +53,7 @@ function AvecCompte({ client }: { client: NonNullable<typeof supabase> }) {
   return (
     <Application
       key={session.user.id}
+      personne={session.user.id}
       stockage={stockage}
       email={session.user.email}
       onDeconnexion={() => void client.auth.signOut({ scope: 'local' })}
@@ -67,12 +69,13 @@ const PAGES = {
   graphiques: { nom: 'Graphiques', icone: 'M4 4v16h16M7 15l4-5 3 3 5-7', Page: Graphiques },
 }
 
-function Application(props: { stockage: Stockage; email?: string; onDeconnexion?: () => void }) {
-  const { stockage } = props
+function Application(props: { stockage: Stockage; personne?: string; email?: string; onDeconnexion?: () => void }) {
+  const { stockage, personne = 'appareil' } = props
   const [operations, setOperations] = useState<Operation[] | null>(null)
   const [erreur, setErreur] = useState(false)
   const [page, setPage] = useState<keyof typeof PAGES>('accueil')
   const [reglages, setReglages] = useState(false)
+  const [dictee, setDictee] = useState(() => dicteeEnregistree(personne))
 
   const charger = useCallback(() => {
     setErreur(false)
@@ -102,6 +105,11 @@ function Application(props: { stockage: Stockage; email?: string; onDeconnexion?
     return {
       operations: liste,
       soldes: calculerSoldes(liste),
+      dictee,
+      choisirDictee(active) {
+        enregistrerDictee(personne, active)
+        setDictee(active)
+      },
       async ajouter(ops) {
         ecritures.current++
         const nouvelles = await stockage.ajouter(ops)
@@ -118,7 +126,7 @@ function Application(props: { stockage: Stockage; email?: string; onDeconnexion?
         setOperations((avant) => (avant ?? []).filter((o) => o.id !== id))
       },
     }
-  }, [operations, stockage])
+  }, [operations, stockage, dictee, personne])
 
   if (erreur)
     return (
@@ -157,6 +165,13 @@ function Application(props: { stockage: Stockage; email?: string; onDeconnexion?
       {reglages && (
         <Fenetre titre="Réglages" onFermer={() => setReglages(false)}>
           <ChoixTheme />
+          <label className="champ">
+            Saisie par dictée
+            <select value={dictee ? 'oui' : 'non'} onChange={(e) => budget.choisirDictee(e.target.value === 'oui')}>
+              <option value="non">Désactivée</option>
+              <option value="oui">Activée</option>
+            </select>
+          </label>
           {props.onDeconnexion && (
             <>
               <p className="aide">Connexion : {props.email}</p>

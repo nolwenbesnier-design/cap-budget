@@ -3,6 +3,9 @@ import type { NouvelleOperation, Operation, Soldes } from './lib/operations'
 
 export interface Budget {
   operations: Operation[]
+  /** Saisie par dictée : acceptée, refusée, ou null tant que la personne n'a pas choisi. */
+  dictee: boolean | null
+  choisirDictee(active: boolean): void
   soldes: Soldes
   ajouter(ops: NouvelleOperation[]): Promise<void>
   modifier(op: Operation): Promise<void>

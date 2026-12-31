@@ -84,6 +84,7 @@ button { min-height: 44px; padding: 0 16px; border: 1px solid transparent; borde
 button:disabled { opacity: 0.45; cursor: default; }
 :focus-visible { outline: 3px solid var(--solde-courbe); outline-offset: 2px; }
 .principal { background: var(--action); color: var(--sur-action); font-weight: 600; }
+.secondaire { border-color: var(--action); font-weight: 600; }
 .grand { min-height: 56px; font-size: 1.125rem; }
 .discret { padding: 0 8px; color: var(--discret); text-decoration: underline; text-underline-offset: 3px; }
 .deux .discret { justify-self: start; margin: -8px 0 -12px -8px; }
@@ -91,6 +92,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 
 form { display: grid; gap: 14px; }
 .champ { display: grid; gap: 4px; font-size: 0.875rem; font-weight: 600; }
+textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--champ); border-radius: 10px; background: var(--carte); color: inherit; font: inherit; font-size: 1rem; font-weight: 400; resize: vertical; }
 input, select { width: 100%; min-width: 0; min-height: 46px; padding: 0 12px; border: 1px solid var(--champ); border-radius: 10px; background: var(--carte); font-size: 1rem; font-weight: 400; }
 .filtres { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .filtres input { grid-column: 1 / -1; }
@@ -119,6 +121,13 @@ dialog::backdrop { background: rgb(8 14 28 / 55%); }
 .fenetre { display: grid; gap: 14px; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); }
 .fenetre header { display: flex; align-items: center; justify-content: space-between; }
 .fenetre h2 { font-size: 1.25rem; }
+
+.micro { display: grid; place-items: center; width: 88px; height: 88px; margin: 0 auto; padding: 0; border-radius: 50%; background: var(--action); color: var(--sur-action); }
+.micro svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.micro[aria-pressed='true'] { background: #c0321f; color: #fff; animation: ecoute 1.6s infinite; }
+.etat { text-align: center; font-weight: 600; }
+@keyframes ecoute { from { box-shadow: 0 0 0 0 rgb(192 50 31 / 45%); } to { box-shadow: 0 0 0 18px rgb(192 50 31 / 0%); } }
+@media (prefers-reduced-motion: reduce) { .micro { animation: none !important; } }
 
 .connexion { justify-items: center; padding-top: 10vh; text-align: center; }
 .connexion .carte { width: 100%; margin-top: 12px; text-align: left; }

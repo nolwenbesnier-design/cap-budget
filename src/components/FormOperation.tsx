@@ -7,6 +7,7 @@ import {
   CATEGORIES_GAIN,
   NOMS_SOURCE,
   NOMS_TYPE,
+  type NouvelleOperation,
   type Operation,
   type Source,
   type TypeOperation,
@@ -16,15 +17,23 @@ import { Fenetre } from './Fenetre'
 
 const TYPES = { depense: 'Dépense', gain: 'Gain', retrait: 'Retrait', depot: 'Dépôt' }
 
+interface Props {
+  operation?: Operation
+  /** Opération dictée, pas encore enregistrée : les changements sont rendus à l'écran de dictée. */
+  brouillon?: { op: NouvelleOperation; onValider: (op: NouvelleOperation) => void; onRetirer: () => void }
+  onFermer: () => void
+}
+
 /** Ajoute une opération, ou modifie celle qui est donnée. */
-export function FormOperation({ operation, onFermer }: { operation?: Operation; onFermer: () => void }) {
+export function FormOperation({ operation, brouillon, onFermer }: Props) {
   const { ajouter, modifier, supprimer } = useBudget()
-  const [type, setType] = useState<TypeOperation>(operation?.type ?? 'depense')
-  const [montant, setMontant] = useState(operation ? versChamp(operation.montant) : '')
-  const [date, setDate] = useState(operation?.date ?? aujourdhui())
-  const [source, setSource] = useState<Source>(operation?.source ?? 'compte')
-  const [categorie, setCategorie] = useState(operation?.categorie ?? '')
-  const [note, setNote] = useState(operation?.note ?? '')
+  const initiale = operation ?? brouillon?.op
+  const [type, setType] = useState<TypeOperation>(initiale?.type ?? 'depense')
+  const [montant, setMontant] = useState(initiale ? versChamp(initiale.montant) : '')
+  const [date, setDate] = useState(initiale?.date ?? aujourdhui())
+  const [source, setSource] = useState<Source>(initiale?.source ?? 'compte')
+  const [categorie, setCategorie] = useState(initiale?.categorie ?? '')
+  const [note, setNote] = useState(initiale?.note ?? '')
   const [erreur, setErreur] = useState('')
   const [occupe, setOccupe] = useState(false)
   const [confirmer, setConfirmer] = useState(false)
@@ -61,11 +70,16 @@ export function FormOperation({ operation, onFermer }: { operation?: Operation; 
       categorie: transfert || ajustement ? null : categories.includes(categorie) ? categorie : categories[0],
       note: note.trim(),
     }
+    if (brouillon) {
+      brouillon.onValider(champs)
+      onFermer()
+      return
+    }
     void executer(() => (operation ? modifier({ ...champs, id: operation.id }) : ajouter([champs])))
   }
 
   return (
-    <Fenetre titre={operation ? `Modifier : ${NOMS_TYPE[operation.type].toLowerCase()}` : 'Ajouter'} onFermer={onFermer}>
+    <Fenetre titre={operation ? `Modifier : ${NOMS_TYPE[operation.type].toLowerCase()}` : brouillon ? 'Corriger la dictée' : 'Ajouter'} onFermer={onFermer}>
       <form onSubmit={envoyer}>
         {!ajustement && <Choix nom="Type d’opération" options={TYPES} valeur={type as keyof typeof TYPES} onChange={setType} />}
         {type === 'retrait' && <p className="aide">Du compte vers le liquide. Le total ne change pas.</p>}
@@ -97,8 +111,13 @@ export function FormOperation({ operation, onFermer }: { operation?: Operation; 
         </label>
         {erreur && <p role="alert" className="erreur">{erreur}</p>}
         <button className="principal" disabled={occupe}>
-          Enregistrer
+          {brouillon ? 'Valider' : 'Enregistrer'}
         </button>
+        {brouillon && (
+          <button type="button" className="danger" onClick={() => { brouillon.onRetirer(); onFermer() }}>
+            Retirer de la liste
+          </button>
+        )}
         {operation && operation.type !== 'depart' && (
           <button
             type="button"

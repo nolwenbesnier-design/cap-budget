@@ -1,8 +1,8 @@
 import { formatDate } from '../lib/dates'
 import { formatEuros } from '../lib/money'
-import { NOMS_SOURCE, NOMS_TYPE, type Operation } from '../lib/operations'
+import { NOMS_SOURCE, NOMS_TYPE, type NouvelleOperation } from '../lib/operations'
 
-export function LigneOperation({ op, onOuvrir }: { op: Operation; onOuvrir: () => void }) {
+export function LigneOperation({ op, alerte, onOuvrir }: { op: NouvelleOperation; alerte?: string; onOuvrir: () => void }) {
   const details = [
     formatDate(op.date, { day: 'numeric', month: 'short', year: 'numeric' }),
     op.type === 'retrait' ? 'Compte vers liquide' : op.type === 'depot' ? 'Liquide vers compte' : NOMS_SOURCE[op.source!],
@@ -15,6 +15,7 @@ export function LigneOperation({ op, onOuvrir }: { op: Operation; onOuvrir: () =
         <span className="ligne-texte">
           <span>{op.note || op.categorie || NOMS_TYPE[op.type]}</span>
           <small>{details.filter(Boolean).join(' · ')}</small>
+          {alerte && <small className="negatif">{alerte}</small>}
         </span>
         <span className={`montant ${op.type}`}>
           {signe}

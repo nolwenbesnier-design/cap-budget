@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useBudget } from '../budget'
+import { Dictee } from '../components/Dictee'
 import { Fenetre } from '../components/Fenetre'
 import { FormOperation } from '../components/FormOperation'
 import { LigneOperation } from '../components/LigneOperation'
@@ -9,7 +10,8 @@ import { NOMS_SOURCE, type Operation, type Source } from '../lib/operations'
 import { trierRecentes } from './Historique'
 
 export function Accueil() {
-  const { operations, soldes } = useBudget()
+  const { operations, soldes, dictee, choisirDictee } = useBudget()
+  const [dicter, setDicter] = useState(false)
   const [ajout, setAjout] = useState(false)
   const [edition, setEdition] = useState<Operation | null>(null)
   const [correction, setCorrection] = useState<Source | null>(null)
@@ -35,6 +37,21 @@ export function Accueil() {
       <button type="button" className="principal grand" onClick={() => setAjout(true)}>
         Ajouter
       </button>
+      {dictee && (
+        <button type="button" className="secondaire grand" onClick={() => setDicter(true)}>
+          Dicter ma journée
+        </button>
+      )}
+      {dictee === null && (
+        <section className="carte">
+          <h2>Dicter au lieu d’écrire ?</h2>
+          <p className="aide">Raconte tes gains et tes dépenses à voix haute, l’application les note pour toi. Tu peux changer d’avis dans Réglages.</p>
+          <div className="deux">
+            <button type="button" onClick={() => choisirDictee(false)}>Non merci</button>
+            <button type="button" className="secondaire" onClick={() => choisirDictee(true)}>Activer</button>
+          </div>
+        </section>
+      )}
       <section className="carte">
         <h2>Dernières opérations</h2>
         {recentes.length ? (
@@ -48,6 +65,7 @@ export function Accueil() {
         )}
       </section>
       {ajout && <FormOperation onFermer={() => setAjout(false)} />}
+      {dicter && <Dictee onFermer={() => setDicter(false)} />}
       {edition && <FormOperation operation={edition} onFermer={() => setEdition(null)} />}
       {correction && <Correction source={correction} onFermer={() => setCorrection(null)} />}
     </>
